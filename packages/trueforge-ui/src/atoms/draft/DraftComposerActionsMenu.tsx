@@ -14,8 +14,8 @@ export type DraftComposerAction = {
   id: string;
   label: string;
   icon: string;
-  /** Right-aligned shortcut key, Figma-style (e.g. `/` or `@`). */
-  shortcut?: string;
+  /** Optional secondary line (e.g. keyboard shortcut hint). */
+  description?: ReactNode;
   /** Flat actions run on click; submenu rows run when their panel opens. */
   onSelect?: () => void;
   /** Nested panel. It mounts only while open, so its local state resets on every open. */
@@ -36,36 +36,44 @@ const SUBMENU_PANEL_CLASS = 'w-[21rem] max-w-[min(21rem,calc(100vw-2rem))]';
 
 const PLUS_BUTTON_CLASS = auiButtonClass({ variant: 'ghost', size: 'icon', className: 'size-8 rounded-full' });
 
-const MENU_CONTAINER_CLASS = 'w-48 gap-1 px-3 py-4';
-const MENU_ROW_CLASS = 'gap-1.5 px-2 py-1.25 text-xs';
-const SHORTCUT_CLASS = 'text-text-secondary shrink-0 font-normal tabular-nums';
+const MENU_CONTAINER_CLASS = 'w-56 gap-1 px-3 py-4';
+const MENU_ROW_CLASS = 'items-start gap-1.5 px-2 py-1.25 text-xs';
 
 const ADD_MENU_TOOLTIP = 'Add files, connectors, skills and more';
 const ADD_FILES_TOOLTIP = 'Add files';
 
 function ActionLabel({ action }: { action: DraftComposerAction }) {
+  const hasDescription = action.description != null && action.description !== '';
   return (
     <>
-      <Icon name={action.icon} className="text-text-secondary size-3.5 shrink-0" />
-      <span className="min-w-0 flex-1 truncate text-left">{action.label}</span>
+      <Icon
+        name={action.icon}
+        className={
+          hasDescription ? 'text-text-secondary mt-0.5 size-3.5 shrink-0' : 'text-text-secondary size-3.5 shrink-0'
+        }
+      />
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block">{action.label}</span>
+        {hasDescription ? (
+          <span className="text-text-secondary mt-0.5 block text-[0.625rem] leading-snug font-normal">
+            {action.description}
+          </span>
+        ) : null}
+      </span>
     </>
   );
 }
 
-function ActionTrailing({ action, showChevron }: { action: DraftComposerAction; showChevron?: boolean }) {
-  const shortcut = action.shortcut?.trim();
-  if (shortcut == null || shortcut === '') {
-    return showChevron === true ? (
-      <Icon name="chevron-right" className="text-text-secondary ml-auto size-3.5 shrink-0" />
-    ) : null;
-  }
+function ActionChevron({ hasDescription }: { hasDescription: boolean }) {
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5">
-      <span className={SHORTCUT_CLASS} aria-hidden>
-        {shortcut}
-      </span>
-      {showChevron === true ? <Icon name="chevron-right" className="text-text-secondary size-3.5 shrink-0" /> : null}
-    </span>
+    <Icon
+      name="chevron-right"
+      className={
+        hasDescription
+          ? 'text-text-secondary mt-0.5 ml-auto size-3.5 shrink-0'
+          : 'text-text-secondary ml-auto size-3.5 shrink-0'
+      }
+    />
   );
 }
 
@@ -126,6 +134,7 @@ export function DraftComposerActionsMenu({
   const drilled = compact ? actions.find(action => action.id === drilledId && action.submenu != null) : undefined;
 
   const renderRow = (action: DraftComposerAction) => {
+    const hasDescription = action.description != null && action.description !== '';
     if (action.submenu == null) {
       return (
         <DropdownMenuItem
@@ -137,7 +146,6 @@ export function DraftComposerActionsMenu({
           }}
         >
           <ActionLabel action={action} />
-          <ActionTrailing action={action} />
         </DropdownMenuItem>
       );
     }
@@ -153,7 +161,7 @@ export function DraftComposerActionsMenu({
           }}
         >
           <ActionLabel action={action} />
-          <ActionTrailing action={action} showChevron />
+          <ActionChevron hasDescription={hasDescription} />
         </DropdownMenuItem>
       );
     }
@@ -167,7 +175,7 @@ export function DraftComposerActionsMenu({
         trigger={
           <DropdownMenuItem className={MENU_ROW_CLASS} aria-expanded={submenuOpen}>
             <ActionLabel action={action} />
-            <ActionTrailing action={action} showChevron />
+            <ActionChevron hasDescription={hasDescription} />
           </DropdownMenuItem>
         }
       >
