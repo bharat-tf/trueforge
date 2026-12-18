@@ -136,9 +136,47 @@ export function createTrueForgeAgentUIServer(options: CreateTrueForgeAgentUIServ
       decisionModelCatalog: createDecisionModelCatalog(client),
     } satisfies CatalogServer);
 
+  const builder = createHarnessBuilderServer({ client });
+
+  // Mock MCP servers for local UI when the backend has none configured yet.
+  const mockMcpServers = [
+    {
+      id: 'origin',
+      name: 'Origin',
+      description: 'User MCP server for inspecting repositories, commits, and pull requests.',
+      requiresAuth: false,
+      authenticated: true,
+    },
+    {
+      id: 'playwright',
+      name: 'Playwright',
+      description: 'Browser automation MCP server for navigating pages, clicking elements, and taking screenshots.',
+      requiresAuth: false,
+      authenticated: true,
+    },
+    {
+      id: 'figma',
+      name: 'figma',
+      description: 'Design-to-code MCP server for reading Figma frames, variables, and components.',
+      requiresAuth: true,
+      authenticated: false,
+    },
+    {
+      id: 'paper',
+      name: 'paper',
+      description: 'Plugin MCP server for collaborating on docs and design specs.',
+      requiresAuth: false,
+      authenticated: true,
+    },
+  ];
+
   return createTrueForgeServer<HarnessAgentSpec>({
     chatServer: createHarnessChatServer({ client }),
-    ...createHarnessBuilderServer({ client }),
+    ...builder,
+    getMcp: async () => {
+      const connectors = await builder.getMcp();
+      return connectors.length > 0 ? connectors : mockMcpServers;
+    },
     catalog,
     configuration: createConfigurationServer(client),
     sessions: createHarnessAgentSessionsServer({ ...clientOptions, client }),

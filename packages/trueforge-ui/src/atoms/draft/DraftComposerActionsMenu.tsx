@@ -14,6 +14,8 @@ export type DraftComposerAction = {
   id: string;
   label: string;
   icon: string;
+  /** Right-aligned shortcut key, Figma-style (e.g. `/` or `@`). */
+  shortcut?: string;
   /** Flat actions run on click; submenu rows run when their panel opens. */
   onSelect?: () => void;
   /** Nested panel. It mounts only while open, so its local state resets on every open. */
@@ -36,6 +38,7 @@ const PLUS_BUTTON_CLASS = auiButtonClass({ variant: 'ghost', size: 'icon', class
 
 const MENU_CONTAINER_CLASS = 'w-48 gap-1 px-3 py-4';
 const MENU_ROW_CLASS = 'gap-1.5 px-2 py-1.25 text-xs';
+const SHORTCUT_CLASS = 'text-text-secondary shrink-0 font-normal tabular-nums';
 
 const ADD_MENU_TOOLTIP = 'Add files, connectors, skills and more';
 const ADD_FILES_TOOLTIP = 'Add files';
@@ -44,8 +47,25 @@ function ActionLabel({ action }: { action: DraftComposerAction }) {
   return (
     <>
       <Icon name={action.icon} className="text-text-secondary size-3.5 shrink-0" />
-      <span>{action.label}</span>
+      <span className="min-w-0 flex-1 truncate text-left">{action.label}</span>
     </>
+  );
+}
+
+function ActionTrailing({ action, showChevron }: { action: DraftComposerAction; showChevron?: boolean }) {
+  const shortcut = action.shortcut?.trim();
+  if (shortcut == null || shortcut === '') {
+    return showChevron === true ? (
+      <Icon name="chevron-right" className="text-text-secondary ml-auto size-3.5 shrink-0" />
+    ) : null;
+  }
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5">
+      <span className={SHORTCUT_CLASS} aria-hidden>
+        {shortcut}
+      </span>
+      {showChevron === true ? <Icon name="chevron-right" className="text-text-secondary size-3.5 shrink-0" /> : null}
+    </span>
   );
 }
 
@@ -117,6 +137,7 @@ export function DraftComposerActionsMenu({
           }}
         >
           <ActionLabel action={action} />
+          <ActionTrailing action={action} />
         </DropdownMenuItem>
       );
     }
@@ -132,7 +153,7 @@ export function DraftComposerActionsMenu({
           }}
         >
           <ActionLabel action={action} />
-          <Icon name="chevron-right" className="text-text-secondary ml-auto size-3.5 shrink-0" />
+          <ActionTrailing action={action} showChevron />
         </DropdownMenuItem>
       );
     }
@@ -146,7 +167,7 @@ export function DraftComposerActionsMenu({
         trigger={
           <DropdownMenuItem className={MENU_ROW_CLASS} aria-expanded={submenuOpen}>
             <ActionLabel action={action} />
-            <Icon name="chevron-right" className="text-text-secondary ml-auto size-3.5 shrink-0" />
+            <ActionTrailing action={action} showChevron />
           </DropdownMenuItem>
         }
       >

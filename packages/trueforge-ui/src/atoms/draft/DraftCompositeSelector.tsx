@@ -167,6 +167,7 @@ export function DraftCompositeSelector({ disabled, onAttach }: DraftCompositeSel
             id: 'connectors',
             label: 'Connectors',
             icon: 'plug',
+            shortcut: '@',
             onSelect: () => trackMenuItem('connectors'),
             submenu: (
               <DraftConnectorsPanel selected={selectedMcp} onToggleConnector={toggleConnector} onClose={closeMenu} />
@@ -176,6 +177,7 @@ export function DraftCompositeSelector({ disabled, onAttach }: DraftCompositeSel
             id: 'skills',
             label: 'Skills',
             icon: 'scroll-text',
+            shortcut: '/',
             onSelect: () => trackMenuItem('skills'),
             submenu: <DraftSkillsPanel selected={selectedSkills} onToggleSkill={toggleSkill} onClose={closeMenu} />,
           },

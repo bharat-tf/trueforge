@@ -41,8 +41,9 @@ export function enabledBuiltInTools({
   config: AgentSpec['config'];
   capabilities: Capabilities;
 }): DraftBuiltInTool[] {
+  // TrueForge stays configurable in the connectors menu; omit its chip so the
+  // composer row only surfaces optional tools the user can turn on or off.
   return [
-    ...(isTrueforgeEnabled(config) ? [{ id: 'trueforge' as const, name: TRUEFORGE_BUILTIN_TITLE, icon: 'bot' }] : []),
     ...(isWebSearchEnabled({ config, capabilities })
       ? [{ id: 'web-search' as const, name: WEB_SEARCH_BUILTIN_TITLE, icon: 'searchGlobe' }]
       : []),
