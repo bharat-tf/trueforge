@@ -167,6 +167,13 @@ export function DraftCompositeSelector({ disabled, onAttach }: DraftCompositeSel
             id: 'connectors',
             label: 'Connectors',
             icon: 'plug',
+            description: (
+              <>
+                Or type{' '}
+                <kbd className="rounded border border-border bg-secondary-bg px-1 font-mono text-[0.625rem]">@</kbd> in
+                your message
+              </>
+            ),
             onSelect: () => trackMenuItem('connectors'),
             submenu: (
               <DraftConnectorsPanel selected={selectedMcp} onToggleConnector={toggleConnector} onClose={closeMenu} />
@@ -176,6 +183,13 @@ export function DraftCompositeSelector({ disabled, onAttach }: DraftCompositeSel
             id: 'skills',
             label: 'Skills',
             icon: 'scroll-text',
+            description: (
+              <>
+                Or type{' '}
+                <kbd className="rounded border border-border bg-secondary-bg px-1 font-mono text-[0.625rem]">/</kbd> in
+                your message
+              </>
+            ),
             onSelect: () => trackMenuItem('skills'),
             submenu: <DraftSkillsPanel selected={selectedSkills} onToggleSkill={toggleSkill} onClose={closeMenu} />,
           },
